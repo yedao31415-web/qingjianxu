@@ -284,6 +284,42 @@
       });
   }
 
+  function shiftDateStr(str, days) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str || "");
+    if (!m) return str;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    d.setDate(d.getDate() + days);
+    var out = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    return str.length > 10 ? out + str.slice(10) : out;
+  }
+
+  /**
+   * 示例数据保鲜：整表都过期时按整周后移，保证首次打开总能看到待考科目。
+   * 只对 meta.demo 的虚构数据生效，用户导入的真实总表永不被改动。
+   */
+  function freshenDemo(meta, records) {
+    if (!meta || !meta.demo || !records || !records.length) return false;
+    var max = "";
+    records.forEach(function (r) { if (r.date && r.date > max) max = r.date; });
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(max);
+    if (!m) return false;
+    var maxDate = new Date(+m[1], +m[2] - 1, +m[3]);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var target = new Date(today.getTime() + 7 * 86400000);
+    if (maxDate >= target) return false;
+    var shift = Math.ceil((target - maxDate) / (7 * 86400000)) * 7;
+    records.forEach(function (r) {
+      r.date = shiftDateStr(r.date, shift);
+      if (r.iso) r.iso = shiftDateStr(r.iso, shift);
+    });
+    if (meta.summary) {
+      if (meta.summary.dateFrom) meta.summary.dateFrom = shiftDateStr(meta.summary.dateFrom, shift);
+      if (meta.summary.dateTo) meta.summary.dateTo = shiftDateStr(meta.summary.dateTo, shift);
+    }
+    return true;
+  }
+
   async function importSeed() {
     var res = await fetch("assets/data/seed.json", { cache: "no-store" });
     if (!res.ok) throw new Error("种子数据缺失");
@@ -301,6 +337,7 @@
         r.datasetId = meta.id;
         return r;
       });
+      freshenDemo(meta, records);
       await Store.saveDataset(meta, records);
       S.cache.set(meta.id, records);
     }
@@ -310,6 +347,11 @@
     if (!S.activeId) { S.records = []; return; }
     if (S.cache.has(S.activeId)) { S.records = S.cache.get(S.activeId); return; }
     var recs = await Store.getRecords(S.activeId);
+    var ds = activeDataset();
+    if (ds && freshenDemo(ds, recs)) {
+      await Store.saveDataset(ds, recs);
+      await Store.updateDataset(ds.id, { summary: ds.summary });
+    }
     recs.sort(function (a, b) { return (a.date + a.start).localeCompare(b.date + b.start); });
     S.cache.set(S.activeId, recs);
     S.records = recs;

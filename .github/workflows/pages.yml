@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Refresh demo seed
+        run: node scripts/demo-seed.mjs
+
       - name: Verify release directory
         run: node scripts/check-release.mjs
 
