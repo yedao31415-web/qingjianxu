@@ -1250,13 +1250,13 @@ body.show-wallpaper .cd-toolbar__hint {
 /* -------------------------------- 制作者标识 -------------------------------- */
 /* 位于底部导航最右侧，始终可见，不遮挡内容 */
 .credit {
-  flex: 0 0 72px;
+  flex: 0 0 66px;
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 5px;
   padding: 0 2px;
   border-left: 1px solid var(--line);
   background: var(--paper);
@@ -1264,7 +1264,7 @@ body.show-wallpaper .cd-toolbar__hint {
 }
 .credit:active { opacity: .6; }
 .credit__sign {
-  height: 23px;
+  height: 25px;
   width: auto;
   max-width: 40px;
   object-fit: contain;
@@ -1292,16 +1292,18 @@ body.show-wallpaper .cd-toolbar__hint {
   color: var(--faint);
 }
 .credit__meta b {
-  margin-top: 1px;
+  margin-top: 0;
   font-family: var(--serif);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 1.4px;
   color: var(--ink);
 }
 @media (prefers-color-scheme: dark) {
-  .credit__sign { filter: invert(1) brightness(1.05); }
+  .credit__sign { filter: invert(1) contrast(1.45) brightness(1.08); }
 }
+body.show-wallpaper .credit__sign { filter: invert(1) contrast(1.45) brightness(1.08); }
+body.show-wallpaper.wallpaper-light .credit__sign { filter: none; }
 
 /* --------------------------------- 面板 --------------------------------- */
 .sheet-layer {
